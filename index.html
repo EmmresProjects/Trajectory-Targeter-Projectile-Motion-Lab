@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Emmre's Projectile Motion Simulator</title>
     <style>
         :root {
@@ -16,6 +16,7 @@
             --success: #10b981;
             --success-hover: #059669;
             --info: #6366f1;
+            --highlight: #ef4444;
         }
 
         body {
@@ -31,13 +32,6 @@
             min-height: 100vh;
             overflow-y: auto;
             touch-action: manipulation;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        button, label, span, div, p, h1, h2, h3 {
             -webkit-user-select: none;
             -moz-user-select: none;
             -ms-user-select: none;
@@ -96,14 +90,14 @@
 
         .controls {
             background: var(--panel-bg);
-            padding: 28px 24px;
+            padding: 24px;
             border-radius: 16px;
             border: 1px solid var(--border);
             width: 100%;
             max-width: 340px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             flex-shrink: 0;
             box-sizing: border-box;
@@ -113,14 +107,8 @@
             scrollbar-color: #64748b #1a1d24;
         }
 
-        .controls::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        .controls::-webkit-scrollbar-thumb {
-            background: #64748b;
-            border-radius: 3px;
-        }
+        .controls::-webkit-scrollbar { width: 6px; }
+        .controls::-webkit-scrollbar-thumb { background: #64748b; border-radius: 3px; }
 
         .section-title {
             font-size: 13px;
@@ -133,18 +121,9 @@
             flex-shrink: 0;
         }
 
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .input-group label {
-            font-size: 14.5px;
-            font-weight: 600;
-            color: #cbd5e1;
-        }
-
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-size: 14.5px; font-weight: 600; color: #cbd5e1; }
+        
         .input-group input, .input-group select {
             width: 100%;
             padding: 12px 14px;
@@ -152,7 +131,7 @@
             border-radius: 8px;
             background: #0f1115;
             color: white;
-            font-size: 16px;
+            font-size: 15px;
             transition: all 0.2s;
             box-sizing: border-box;
         }
@@ -163,132 +142,94 @@
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
 
-        .grid-inputs {
-            display: flex;
-            gap: 12px;
-            width: 100%;
-        }
-
-        .grid-inputs .input-group {
-            flex: 1;
-            gap: 4px;
-            min-width: 0;
-        }
-
-        .grid-inputs .input-group label {
-            font-size: 13px;
-            color: var(--text-muted);
-        }
+        .grid-inputs { display: flex; gap: 12px; width: 100%; }
+        .grid-inputs .input-group { flex: 1; min-width: 0; gap: 4px; }
+        .grid-inputs .input-group label { font-size: 13px; color: var(--text-muted); }
 
         .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: #0f1115;
-            padding: 12px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+            background: #0f1115; padding: 12px 14px;
+            border-radius: 8px; border: 1px solid var(--border);
         }
-
-        .checkbox-group input {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--accent);
-            cursor: pointer;
-        }
+        .checkbox-group input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+        .checkbox-group label { cursor: pointer; margin:0; font-weight: 600; font-size: 14.5px; color:#cbd5e1; }
 
         button {
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 8px;
-            font-size: 17px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-            flex-shrink: 0;
+            background-color: var(--accent); color: white; border: none;
+            padding: 16px; border-radius: 8px; font-size: 17px; cursor: pointer;
+            font-weight: 600; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); flex-shrink: 0;
         }
-
         button:hover {
             background-color: var(--accent-hover);
             transform: translateY(-3px) scale(1.02);
             box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
         }
-        
-        button:active {
-            transform: scale(0.96);
-        }
+        button:active { transform: scale(0.96); }
 
-        .btn-analysis {
-            background-color: var(--success);
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-        }
+        .btn-analysis { background-color: var(--success); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+        .btn-analysis:hover { background-color: var(--success-hover); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); }
 
-        .btn-analysis:hover {
-            background-color: var(--success-hover);
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        .canvas-wrapper {
+            flex: 1 1 700px;
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .canvas-container {
             background: var(--panel-bg);
             border: 1px solid var(--border);
             border-radius: 16px;
-            flex: 1 1 700px;
-            min-width: 320px;
+            width: 100%;
             min-height: 550px;
             max-height: 85vh;
             position: relative;
-            overflow: auto;
+            overflow: auto; /* Required for native touch panning */
             box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
             display: block;
-            margin-bottom: 16px;
-            touch-action: none;
+            touch-action: pan-x pan-y; /* Allows mobile scrolling / prevents getting stuck */
         }
 
-        canvas {
-            display: block;
-            image-rendering: crisp-edges;
-            transform-origin: top left;
-        }
+        canvas { display: block; image-rendering: crisp-edges; transform-origin: top left; }
 
-        #legend {
-            margin-top: 12px;
-            padding: 12px 20px;
+        .zoom-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
             background: var(--panel-bg);
+            padding: 12px;
             border-radius: 12px;
             border: 1px solid var(--border);
-            max-width: 700px;
-            font-size: 14px;
-            color: var(--text-muted);
-            display: flex;
-            gap: 24px;
             flex-wrap: wrap;
-            justify-content: center;
+        }
+
+        .zoom-controls button {
+            margin: 0; padding: 10px 20px; background: #334155;
+            font-size: 15px; box-shadow: none; flex: 1; min-width: 110px;
+        }
+        .zoom-controls button:hover { background: #475569; transform: none; }
+        .zoom-controls button:active { transform: scale(0.95); }
+
+        #legend {
+            margin-top: 12px; padding: 12px 20px; background: var(--panel-bg);
+            border-radius: 12px; border: 1px solid var(--border);
+            max-width: 700px; font-size: 14px; color: var(--text-muted);
+            display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;
         }
 
         .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.9); z-index: 1000;
+            justify-content: center; align-items: center; padding: 20px;
             backdrop-filter: blur(8px);
         }
 
         .modal-content {
-            background: var(--panel-bg);
-            padding: 32px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            width: 100%;
-            max-width: 760px;
-            max-height: 92vh;
-            overflow-y: auto;
+            background: var(--panel-bg); padding: 32px; border-radius: 16px;
+            border: 1px solid var(--border); width: 100%; max-width: 760px;
+            max-height: 92vh; overflow-y: auto;
             box-shadow: 0 30px 70px -10px rgba(0, 0, 0, 0.8);
             animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -299,77 +240,46 @@
         }
 
         .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 18px;
-            margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
         }
-
-        .modal-header h2 {
-            margin: 0;
-            color: var(--accent);
-            font-size: 26px;
-        }
+        .modal-header h2 { margin: 0; color: var(--accent); font-size: 26px; }
 
         .close-btn {
-            background: none;
-            color: white;
-            font-size: 32px;
-            border: none;
-            cursor: pointer;
-            padding: 4px 10px;
-            border-radius: 50%;
+            background: none; color: white; font-size: 32px; border: none;
+            cursor: pointer; padding: 4px 10px; border-radius: 50%;
             transition: all 0.2s;
         }
-        
-        .close-btn:hover {
-            color: var(--accent);
-            background: rgba(59, 130, 246, 0.2);
-        }
+        .close-btn:hover { color: var(--accent); background: rgba(59, 130, 246, 0.2); }
 
         .about-text h3 { color: #f8fafc; margin-bottom: 8px; font-size: 22px; }
         .about-text p { color: var(--text-muted); line-height: 1.7; margin-bottom: 12px; }
         .about-text .highlight { color: var(--success); font-weight: bold; }
-        
         .start-btn-large { width: 100%; margin-top: 24px; font-size: 18px; padding: 18px; }
 
         table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 24px;
-            background: #0f1115;
-            border-radius: 10px;
-            overflow: hidden;
+            width: 100%; border-collapse: collapse; margin-bottom: 24px;
+            background: #0f1115; border-radius: 10px; overflow: hidden;
         }
-
         th, td { border: 1px solid var(--border); padding: 14px 10px; text-align: center; font-size: 15px; }
         th { background-color: #1e293b; color: var(--accent); font-weight: 600; }
+        
+        .row-highest { background-color: rgba(239, 68, 68, 0.1); font-weight: bold; }
+        .row-highest td:first-child::after { content: " ★"; color: var(--highlight); }
 
         .answers-box {
-            background: rgba(59, 130, 246, 0.12);
-            padding: 24px;
-            border-radius: 12px;
-            margin-bottom: 28px;
-            border-left: 5px solid var(--accent);
+            background: rgba(59, 130, 246, 0.12); padding: 24px;
+            border-radius: 12px; margin-bottom: 28px; border-left: 5px solid var(--accent);
         }
         .answers-box p { margin: 10px 0; font-size: 16.5px; }
 
         .vector-box {
-            display: none;
-            text-align: center;
-            margin-bottom: 28px;
-            background: #0f1115;
-            padding: 20px;
-            border-radius: 12px;
+            display: none; text-align: center; margin-bottom: 28px;
+            background: #0f1115; padding: 20px; border-radius: 12px;
             border: 1px solid var(--border);
         }
-
         #vectorCanvas {
-            background: #1a1d24;
-            border-radius: 8px;
-            margin-top: 16px;
+            background: #1a1d24; border-radius: 8px; margin-top: 16px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.4);
         }
 
@@ -406,24 +316,29 @@
 
             <div class="input-group">
                 <label for="inputVelocity">Initial Velocity (m/s)</label>
-                <input type="number" id="inputVelocity" step="any" placeholder="e.g. 35" value="" onchange="if(!isSimulating) drawStatic();">
+                <input type="number" id="inputVelocity" step="any" placeholder="e.g. 35" value="35" onchange="if(!isSimulating) drawStatic();">
             </div>
 
             <div class="input-group" id="groupType1" style="display:none;">
                 <label for="inputHeight">Vertical Displacement (m)</label>
-                <input type="number" id="inputHeight" step="any" placeholder="e.g. 176.4" value="" onchange="if(!isSimulating) drawStatic();">
+                <input type="number" id="inputHeight" step="any" placeholder="e.g. 176.4" value="176.4" onchange="if(!isSimulating) drawStatic();">
             </div>
 
             <div class="input-group" id="groupType2">
                 <label for="inputAngle">Angle of Projection (°)</label>
-                <input type="number" id="inputAngle" step="any" placeholder="e.g. 45" value="" onchange="if(!isSimulating) drawStatic();">
+                <input type="number" id="inputAngle" step="any" placeholder="e.g. 45" value="45" onchange="if(!isSimulating) drawStatic();">
             </div>
 
             <div class="section-title" style="margin-top: 10px;">Simulation Settings</div>
             
             <div class="checkbox-group">
+                <input type="checkbox" id="checkFollow" checked>
+                <label for="checkFollow">Follow Object</label>
+            </div>
+
+            <div class="checkbox-group">
                 <input type="checkbox" id="checkTrail" onchange="toggleTrailSettings()" checked>
-                <label for="checkTrail" style="cursor: pointer; margin:0; font-weight: 600; font-size: 14.5px; color:#cbd5e1;">Show position per time</label>
+                <label for="checkTrail">Show position per time</label>
             </div>
 
             <div id="trailSettings" style="display: flex; flex-direction: column; gap: 12px; padding-left: 12px;">
@@ -432,39 +347,26 @@
                     <input type="number" id="inputInterval" step="0.1" min="0.1" placeholder="e.g. 0.5" value="0.5" onchange="validatePositive(this);">
                 </div>
 
-                <div class="input-group">
-                    <label for="labelFontSize">Position Text Size (px)</label>
-                    <input type="number" id="labelFontSize" min="8" max="32" value="10" onchange="validatePositive(this); if(!isSimulating) drawStatic();">
-                </div>
-
-                <div class="input-group">
-                    <label for="labelSpacing">Vertical Spacing</label>
-                    <input type="number" id="labelSpacing" step="0.1" min="0" max="120" value="0" onchange="if(!isSimulating) drawStatic();">
+                <div class="grid-inputs">
+                    <div class="input-group">
+                        <label for="labelFontSize">Text Size (px)</label>
+                        <input type="number" id="labelFontSize" min="8" max="32" value="10" onchange="validatePositive(this); if(!isSimulating) drawStatic();">
+                    </div>
+                    <div class="input-group">
+                        <label for="labelSpacing">Vertical Spacing</label>
+                        <input type="number" id="labelSpacing" step="0.1" min="0" max="120" value="0" onchange="if(!isSimulating) drawStatic();">
+                    </div>
                 </div>
             </div>
 
             <div class="checkbox-group">
                 <input type="checkbox" id="checkTrajectory" onchange="if(!isSimulating) drawStatic();" checked>
-                <label for="checkTrajectory" style="cursor: pointer; margin:0; font-weight: 600; font-size: 14.5px; color:#cbd5e1;">Show Trajectory</label>
+                <label for="checkTrajectory">Show Trajectory Curve</label>
             </div>
 
             <div class="checkbox-group">
                 <input type="checkbox" id="checkAutoGrid" onchange="toggleAutoGrid(); if(!isSimulating) drawStatic();" checked>
-                <label for="checkAutoGrid" style="cursor: pointer; margin:0; font-weight: 600; font-size: 14.5px; color:#cbd5e1;">Automatic Grid Spacing</label>
-            </div>
-
-            <div class="input-group">
-                <label for="decimalPlaces">Decimal Places</label>
-                <input type="number" id="decimalPlaces" min="0" max="4" value="2" onchange="if(!isSimulating) drawStatic();">
-            </div>
-
-            <div class="input-group">
-                <label for="roundingMode">Rounding</label>
-                <select id="roundingMode" onchange="if(!isSimulating) drawStatic();">
-                    <option value="nearest" selected>Nearest Integer</option>
-                    <option value="floor">Floor</option>
-                    <option value="ceil">Ceiling</option>
-                </select>
+                <label for="checkAutoGrid">Automatic Grid Spacing</label>
             </div>
 
             <div class="section-title" style="margin-top: 10px;">Grid Spacing (m)</div>
@@ -480,24 +382,42 @@
                 </div>
             </div>
 
+            <div class="grid-inputs" style="margin-top: 6px;">
+                <div class="input-group">
+                    <label for="decimalPlaces">Decimal Places</label>
+                    <input type="number" id="decimalPlaces" min="0" max="4" value="2" onchange="if(!isSimulating) drawStatic();">
+                </div>
+                <div class="input-group">
+                    <label for="roundingMode">Rounding</label>
+                    <select id="roundingMode" onchange="if(!isSimulating) drawStatic();">
+                        <option value="nearest" selected>Nearest</option>
+                        <option value="floor">Floor</option>
+                        <option value="ceil">Ceiling</option>
+                    </select>
+                </div>
+            </div>
+
             <button onclick="startSimulation()">Start Simulation</button>
             <button class="btn-analysis" onclick="showAnalysis()">Show Motion Analysis</button>
         </div>
 
-        <div class="canvas-container" id="simContainer">
-            <canvas id="simCanvas"></canvas>
-        </div>
-        
-        <div id="legend">
-            <div><span style="color: #fbbf24; font-weight: bold;">●</span> Position at Time</div>
-            <div><span style="color: #3b82f6;">●</span> Current Projectile</div>
-            <div><strong>T</strong>: Time (s) &nbsp; <strong>x</strong>: Horizontal (m) &nbsp; <strong>y</strong>: Vertical (m)</div>
-        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-container" id="simContainer">
+                <canvas id="simCanvas"></canvas>
+            </div>
+            
+            <div class="zoom-controls">
+                <button onclick="zoomIn()">🔍 Zoom In</button>
+                <button onclick="zoomOut()">🔍 Zoom Out</button>
+                <button onclick="resetZoom()">Reset Zoom</button>
+            </div>
 
-        <div style="margin-top: 10px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-            <button onclick="zoomIn()" style="padding: 10px 20px; font-size: 15px;">🔍 Zoom In</button>
-            <button onclick="zoomOut()" style="padding: 10px 20px; font-size: 15px;">🔍 Zoom Out</button>
-            <button onclick="resetZoom()" style="padding: 10px 20px; font-size: 15px;">Reset Zoom</button>
+            <div id="legend">
+                <div><span style="color: #fbbf24; font-weight: bold;">●</span> Position at Time</div>
+                <div><span style="color: var(--highlight); font-weight: bold;">●</span> Highest Point</div>
+                <div><span style="color: #3b82f6;">●</span> Current Projectile</div>
+                <div><strong>T</strong>: Time (s) &nbsp; <strong>x</strong>: Horizontal (m) &nbsp; <strong>y</strong>: Vertical (m)</div>
+            </div>
         </div>
     </div>
 
@@ -564,9 +484,12 @@
         let intervalTime = 0.5;
         let showTrail = true;
         let showTrajectory = true;
-        let t = 0, t_flight = 0, max_x = 0, max_y = 0;
+        let t = 0, t_flight = 0, t_highest = 0, max_x = 0, max_y = 0;
+        
         let trails = [];
         let nextTrailTime = 0;
+        let addedHighestTrail = false;
+
         let reqAnimFrame, lastDrawTime = 0;
         const timeScale = 1.8;
 
@@ -601,6 +524,60 @@
                 drawSim();
             }
         });
+
+        // Setup Zoom Tracking
+        function setupTouchAndWheelZoom() {
+            // Mouse Wheel (Ctrl + Scroll)
+            container.addEventListener('wheel', (e) => {
+                if (e.ctrlKey) {
+                    e.preventDefault();
+                    let rect = container.getBoundingClientRect();
+                    let mouseX = e.clientX - rect.left + container.scrollLeft;
+                    let mouseY = e.clientY - rect.top + container.scrollTop;
+                    
+                    let cx = mouseX / cssWidth;
+                    let cy = mouseY / cssHeight;
+
+                    if (e.deltaY < 0) zoomLevel = Math.min(zoomLevel * 1.1, 5.0); 
+                    else zoomLevel = Math.max(zoomLevel * 0.9, 0.4); 
+                    
+                    applyZoom(cx, cy);
+                }
+            }, { passive: false });
+
+            // Touch Screen Pinch-To-Zoom
+            let initialPinchDist = null;
+            let initialZoom = 1.0;
+            container.addEventListener('touchstart', (e) => {
+                if(e.touches.length === 2) {
+                    initialPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    initialZoom = zoomLevel;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if(e.touches.length === 2 && initialPinchDist) {
+                    e.preventDefault(); // Stop native page zooming ONLY on pinch
+                    let dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    let scaleChange = dist / initialPinchDist;
+                    zoomLevel = Math.max(0.4, Math.min(initialZoom * scaleChange, 5.0));
+                    
+                    let rect = container.getBoundingClientRect();
+                    let touchCX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left + container.scrollLeft;
+                    let touchCY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top + container.scrollTop;
+                    
+                    applyZoom(touchCX / cssWidth, touchCY / cssHeight);
+                }
+            }, { passive: false });
+        }
+
+        setupTouchAndWheelZoom();
 
         function openAbout() { 
             triggerHaptic(20);
@@ -639,33 +616,36 @@
             if (isNaN(val) || val < 0) input.value = 0;
         }
 
-        function zoomIn() {
-            triggerHaptic(20);
-            zoomLevel = Math.min(zoomLevel * 1.25, 5.0);
-            applyZoom();
+        // Viewport Focusing
+        function focusOnObject(x, y) {
+            let px = offsetX + x * scale;
+            let py = offsetY - y * scale;
+            container.scrollLeft = px - container.clientWidth / 2;
+            container.scrollTop = py - container.clientHeight / 2;
         }
 
-        function zoomOut() {
-            triggerHaptic(20);
-            zoomLevel = Math.max(zoomLevel * 0.8, 0.4);
-            applyZoom();
-        }
+        function applyZoom(zoomCenterRatioX = null, zoomCenterRatioY = null) {
+            let oldW = cssWidth || container.clientWidth;
+            let oldH = cssHeight || container.clientHeight;
 
-        function resetZoom() {
-            triggerHaptic(20);
-            zoomLevel = 1.0;
-            applyZoom();
-        }
+            let cx = zoomCenterRatioX !== null ? zoomCenterRatioX : (container.scrollLeft + container.clientWidth / 2) / oldW;
+            let cy = zoomCenterRatioY !== null ? zoomCenterRatioY : (container.scrollTop + container.clientHeight / 2) / oldH;
 
-        function applyZoom() {
             updateScaling();
-            if (isSimulating) {
-                drawSim();
-            } else {
-                drawStatic();
+
+            if (isSimulating) drawSim(); else drawStatic();
+            
+            if (!isSimulating || !document.getElementById('checkFollow').checked) {
+                container.scrollLeft = (cx * cssWidth) - (container.clientWidth / 2);
+                container.scrollTop = (cy * cssHeight) - (container.clientHeight / 2);
             }
-            // Ensure visibility after zoom
-            container.scrollLeft = Math.max(0, (container.scrollWidth - container.clientWidth) / 2);
+        }
+
+        function zoomIn() { triggerHaptic(20); zoomLevel = Math.min(zoomLevel * 1.25, 5.0); applyZoom(); }
+        function zoomOut() { triggerHaptic(20); zoomLevel = Math.max(zoomLevel * 0.8, 0.4); applyZoom(); }
+        function resetZoom() { 
+            triggerHaptic(20); zoomLevel = 1.0; applyZoom(); 
+            focusOnObject(getPosX(0), getPosY(0));
         }
 
         toggleInputs(); 
@@ -673,6 +653,7 @@
         setTimeout(() => {
             toggleAutoGrid();
             drawStatic();
+            focusOnObject(getPosX(0), getPosY(0));
         }, 100); 
 
         function getPosX(time) {
@@ -691,6 +672,7 @@
             if (simType === 1) {
                 h0 = parseFloat(document.getElementById('inputHeight').value) || 0;
                 angle = 0;
+                t_highest = 0;
                 t_flight = (h0 > 0) ? Math.sqrt((2 * h0) / g) : 0;
                 max_x = v0 * t_flight;
                 max_y = h0; 
@@ -698,6 +680,7 @@
                 angle = parseFloat(document.getElementById('inputAngle').value) || 0;
                 h0 = 0;
                 let voy = v0 * Math.sin(angle * Math.PI / 180);
+                t_highest = voy / g; // Time to reach peak
                 t_flight = (voy > 0) ? (2 * voy) / g : 0;
                 max_x = (v0 * Math.cos(angle * Math.PI / 180)) * t_flight;
                 max_y = Math.pow(voy, 2) / (2 * g); 
@@ -759,24 +742,22 @@
             }
 
             calculateLimits();
-            t = 0; trails = []; nextTrailTime = 0;
+            t = 0; trails = []; nextTrailTime = 0; addedHighestTrail = false;
             isSimulating = true;
             lastDrawTime = performance.now();
             
             recordTrail(0);
             updateScaling();
-
-            container.scrollTop = container.scrollHeight;
-            container.scrollLeft = Math.max(0, (container.scrollWidth - container.clientWidth) / 2);
+            focusOnObject(getPosX(0), getPosY(0));
 
             reqAnimFrame = requestAnimationFrame(updateSim);
         }
 
-        function recordTrail(time) {
+        function recordTrail(time, isHighest = false) {
             let x = getPosX(time);
             let y = getPosY(time);
             if (y < 0) y = 0;
-            trails.push({ t: time, x: x, y: y });
+            trails.push({ t: time, x: x, y: y, isHighest: isHighest });
         }
 
         function updateSim(timestamp) {
@@ -786,21 +767,57 @@
             t += dt * timeScale;
 
             if (showTrail) {
-                while (t >= nextTrailTime + intervalTime) {
+                while (t >= nextTrailTime && nextTrailTime <= t_flight) {
+                    // Force inject Exact Highest Point for Type 2
+                    if (simType === 2 && nextTrailTime > t_highest && !addedHighestTrail) {
+                        recordTrail(t_highest, true);
+                        addedHighestTrail = true;
+                    }
+
+                    let isHigh = (simType === 2 && Math.abs(nextTrailTime - t_highest) < 0.001);
+                    recordTrail(nextTrailTime, isHigh);
+                    if (isHigh) addedHighestTrail = true;
+
                     nextTrailTime += intervalTime;
-                    if(nextTrailTime < t_flight) recordTrail(nextTrailTime);
                 }
             }
 
             if (t >= t_flight) {
                 t = t_flight;
-                if(showTrail && nextTrailTime !== t_flight && t_flight > 0) recordTrail(t_flight); 
+                if(showTrail && nextTrailTime !== t_flight && t_flight > 0) {
+                    if (simType === 2 && t_flight > t_highest && !addedHighestTrail) {
+                        recordTrail(t_highest, true);
+                        addedHighestTrail = true;
+                    }
+                    recordTrail(t_flight); 
+                }
                 isSimulating = false;
                 triggerHaptic(80);
             }
 
             drawSim();
             if (isSimulating) reqAnimFrame = requestAnimationFrame(updateSim);
+        }
+
+        function regenerateTrails() {
+            trails = [];
+            addedHighestTrail = false;
+            let tempTime = 0;
+            let intTime = showTrail ? (parseFloat(document.getElementById('inputInterval').value) || 0.5) : 0.5;
+
+            while (tempTime <= t) {
+                if (simType === 2 && tempTime > t_highest && !addedHighestTrail) {
+                    recordTrail(t_highest, true);
+                    addedHighestTrail = true;
+                }
+
+                let isHigh = (simType === 2 && Math.abs(tempTime - t_highest) < 0.001);
+                recordTrail(tempTime, isHigh);
+                if (isHigh) addedHighestTrail = true;
+
+                tempTime += intTime;
+            }
+            nextTrailTime = tempTime;
         }
 
         function drawGridAndAxes() {
@@ -869,90 +886,115 @@
             ctx.restore();
         }
 
+        // Draws accurate physical trajectory lines 
+        function drawFullTrack(upToTime) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 5;
+            ctx.shadowColor = '#60a5fa';
+            ctx.shadowBlur = 20;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            ctx.moveTo(offsetX + getPosX(0) * scale, offsetY - getPosY(0) * scale);
+            for(let scanT = 0.05; scanT <= upToTime; scanT += 0.05) {
+                ctx.lineTo(offsetX + getPosX(scanT) * scale, offsetY - getPosY(scanT) * scale);
+            }
+            // Catch final end frame seamlessly
+            ctx.lineTo(offsetX + getPosX(upToTime) * scale, offsetY - getPosY(upToTime) * scale);
+            
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
         function drawSim() {
             ctx.clearRect(0, 0, cssWidth, cssHeight);
             drawGridAndAxes();
 
-            if (showTrajectory && trails.length > 1) {
-                ctx.beginPath();
-                ctx.strokeStyle = '#3b82f6';
-                ctx.lineWidth = 5;
-                ctx.shadowColor = '#60a5fa';
-                ctx.shadowBlur = 20;
-                ctx.moveTo(offsetX + trails[0].x * scale, offsetY - trails[0].y * scale);
-                
-                for (let i = 1; i < trails.length; i++) {
-                    let prev = trails[i-1];
-                    let curr = trails[i];
-                    let cpX = offsetX + (prev.x + curr.x) / 2 * scale;
-                    let cpY = offsetY - (prev.y + curr.y) / 2 * scale - (max_y * 0.12);
-                    ctx.quadraticCurveTo(cpX, cpY, offsetX + curr.x * scale, offsetY - curr.y * scale);
-                }
-                ctx.stroke();
-                ctx.shadowBlur = 0;
+            if (showTrajectory) {
+                drawFullTrack(isSimulating ? t : t_flight);
             }
 
             let fontSize = parseInt(document.getElementById('labelFontSize').value) || 16;
             let spacing = parseFloat(document.getElementById('labelSpacing').value) || 1;
             let dp = parseInt(document.getElementById('decimalPlaces').value) || 2;
 
-            ctx.font = fontSize + 'px Segoe UI'; 
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             
-            for(let i = 0; i < trails.length; i++) {
-                let tr = trails[i];
-                let px = offsetX + tr.x * scale;
-                let py = offsetY - tr.y * scale;
+            if (showTrail) {
+                for(let i = 0; i < trails.length; i++) {
+                    let tr = trails[i];
+                    let px = offsetX + tr.x * scale;
+                    let py = offsetY - tr.y * scale;
 
-                ctx.shadowColor = '#f59e0b';
-                ctx.shadowBlur = 12;
-                ctx.beginPath();
-                ctx.arc(px, py, 7, 0, Math.PI*2);
-                ctx.fillStyle = '#fbbf24';
-                ctx.fill();
-                ctx.shadowBlur = 0;
+                    ctx.shadowColor = tr.isHighest ? '#ef4444' : '#f59e0b';
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(px, py, tr.isHighest ? 9 : 7, 0, Math.PI*2);
+                    ctx.fillStyle = tr.isHighest ? '#ef4444' : '#fbbf24';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
 
-                let labelDy = -spacing - 15;
-                let labelDx = 12;
-                
-                let textX = px + labelDx;
-                let textY = py + labelDy;
+                    let labelDy = -spacing - 15;
+                    let labelDx = 12;
+                    let textX = px + labelDx;
+                    let textY = py + labelDy;
 
-                ctx.beginPath();
-                ctx.moveTo(px + 8, py - 8);
-                ctx.lineTo(textX - 5, textY + 8);
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(px + 8, py - 8);
+                    ctx.lineTo(textX - 5, textY + 8);
+                    ctx.strokeStyle = tr.isHighest ? 'rgba(239, 68, 68, 0.6)' : 'rgba(251, 191, 36, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
 
-                let t_str = formatValue(tr.t, dp) + "s (T)";
-                let x_str = formatValue(tr.x, dp) + "m (x)";
-                let y_str = formatValue(tr.y, dp) + "m (y)";
-                let text = `${t_str}   ${x_str}   ${y_str}`;
+                    let t_str = formatValue(tr.t, dp) + "s (T)";
+                    let x_str = formatValue(tr.x, dp) + "m (x)";
+                    let y_str = formatValue(tr.y, dp) + "m (y)";
+                    let text = `${t_str}   ${x_str}   ${y_str}`;
 
-                let textWidth = ctx.measureText(text).width;
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                ctx.fillRect(textX - 8, textY - 18, textWidth + 16, 34);
+                    ctx.font = fontSize + 'px Segoe UI';
+                    let textWidth = ctx.measureText(text).width;
+                    
+                    let bgHeight = tr.isHighest ? 56 : 34;
+                    let bgYOffset = tr.isHighest ? 40 : 18;
 
-                ctx.fillStyle = '#fefce8';
-                ctx.fillText(text, textX, textY);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    ctx.fillRect(textX - 8, textY - bgYOffset, textWidth + 16, bgHeight);
+
+                    ctx.fillStyle = '#fefce8';
+                    ctx.fillText(text, textX, textY);
+
+                    // Add Highlight Point Text on Top
+                    if (tr.isHighest) {
+                        ctx.fillStyle = '#ef4444';
+                        ctx.font = 'bold ' + (fontSize + 1) + 'px Segoe UI';
+                        ctx.fillText("Highest Point", textX, textY - (fontSize + 6));
+                    }
+                }
             }
 
             if (t > 0 || (!isSimulating && trails.length > 0)) {
-                let currX = offsetX + getPosX(t) * scale;
-                let currY = offsetY - getPosY(t) * scale;
+                let currX = getPosX(t);
+                let currY = getPosY(t);
+                
+                let px = offsetX + currX * scale;
+                let py = offsetY - currY * scale;
+
+                if (isSimulating && document.getElementById('checkFollow').checked) {
+                    focusOnObject(currX, currY);
+                }
 
                 ctx.shadowColor = '#3b82f6';
                 ctx.shadowBlur = 30;
                 ctx.beginPath();
-                ctx.arc(currX, currY, 17, 0, Math.PI*2);
+                ctx.arc(px, py, 17, 0, Math.PI*2);
                 ctx.fillStyle = 'rgba(59, 130, 246, 0.45)';
                 ctx.fill();
                 ctx.shadowBlur = 0;
 
                 ctx.beginPath();
-                ctx.arc(currX, currY, 16, 0, Math.PI*2);
+                ctx.arc(px, py, 16, 0, Math.PI*2);
                 ctx.fillStyle = '#3b82f6';
                 ctx.fill();
 
@@ -966,6 +1008,7 @@
             calculateLimits();
             updateScaling();
             showTrajectory = document.getElementById('checkTrajectory') ? document.getElementById('checkTrajectory').checked : true;
+            if (!isSimulating && t > 0) regenerateTrails();
             drawSim(); 
         }
 
@@ -999,29 +1042,47 @@
                     <h3 style="margin-top:0; color: #fff;">Type 2 Final Results</h3>
                     <p><strong>1. Time of Flight:</strong> ${formatValue(t_flight, dp)} s</p>
                     <p><strong>2. Horizontal Range:</strong> ${formatValue(dx, dp)} m</p>
-                    <p><strong>3. Maximum Height:</strong> ${formatValue(dy_max, dp)} m</p>
+                    <p><strong>3. Maximum Height:</strong> ${formatValue(dy_max, dp)} m <span style="color:var(--highlight); font-size:14px;">(Reached at ${formatValue(t_highest, dp)}s)</span></p>
                 `;
                 document.getElementById('vectorContent').style.display = 'block';
                 drawVectorGraph();
             }
 
-            let tableInterval = showTrail ? intervalTime : 0.5;
+            let tableInterval = showTrail ? (parseFloat(document.getElementById('inputInterval').value) || 0.5) : 0.5;
             let currentT = 0;
-            while(currentT < t_flight) {
-                appendTableRow(currentT, tbody);
+            let addedHighest = false;
+
+            while(currentT <= t_flight) {
+                if (simType === 2 && currentT > t_highest && !addedHighest) {
+                    appendTableRow(t_highest, tbody, true);
+                    addedHighest = true;
+                }
+                
+                let isHigh = (simType === 2 && Math.abs(currentT - t_highest) < 0.001);
+                appendTableRow(currentT, tbody, isHigh);
+                if (isHigh) addedHighest = true;
+                
                 currentT += tableInterval;
             }
-            appendTableRow(t_flight, tbody);
+            
+            // Check if final point was skipped
+            if (Math.abs(currentT - tableInterval - t_flight) > 0.001) {
+                appendTableRow(t_flight, tbody, false);
+            }
         }
 
-        function appendTableRow(time, tbody) {
+        function appendTableRow(time, tbody, isHighest = false) {
             let row = document.createElement('tr');
+            if (isHighest) row.className = "row-highest";
+
             let x = getPosX(time);
             let y = getPosY(time);
             if (y < 0) y = 0;
+            
             let dp = parseInt(document.getElementById('decimalPlaces').value) || 2;
+            
             row.innerHTML = `
-                <td>${formatValue(time, dp)}</td>
+                <td>${formatValue(time, dp)}${isHighest ? ' (Peak)' : ''}</td>
                 <td>${formatValue(x, dp)}</td>
                 <td>${formatValue(y, dp)}</td>
             `;
